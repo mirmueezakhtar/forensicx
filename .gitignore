@@ -1,0 +1,12 @@
+data/
+sample_evidence/
+frontend/node_modules/
+frontend/dist/
+native/bin/
+__pycache__/
+*.pyc
+test_evidence/
+test_files/
+upload_single/
+device_case/
+device_case_EXPECTED.txt

@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="ur-Latn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ForensicX - Testing Guide</title>
+<style>
+  :root { --ink:#1b2430; --muted:#5f6b7a; --line:#d8dee5; --navy:#16313f; --tape:#e0a526; --ok:#2e7d57; --bad:#c2412d; --bg:#eef1f4; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.6 "Segoe UI", system-ui, sans-serif; }
+  header { background:var(--navy); color:#fff; padding:32px 24px; }
+  header div, main { max-width:880px; margin:0 auto; }
+  header h1 { margin:0 0 6px; font-size:1.9rem; }
+  header p { margin:0; color:#b9cad4; }
+  main { padding:24px; }
+  section { background:#fff; border:1px solid var(--line); border-radius:10px; padding:20px 24px; margin-bottom:18px; }
+  h2 { margin:0 0 4px; font-size:1.25rem; }
+  h2 small { font-weight:500; color:var(--muted); font-size:.85rem; margin-left:6px; }
+  .goal { color:var(--muted); margin:0 0 12px; }
+  ol { padding-left:22px; margin:8px 0; }
+  li { margin:6px 0; }
+  code, .path { font-family: Consolas, monospace; background:#eef1f4; padding:1px 6px; border-radius:4px; font-size:.88rem; word-break:break-all; }
+  .path { display:inline-block; }
+  table { border-collapse:collapse; width:100%; margin:10px 0 4px; font-size:.93rem; }
+  th, td { text-align:left; padding:7px 10px; border-bottom:1px solid #edf0f3; vertical-align:top; }
+  th { color:var(--muted); font-weight:600; font-size:.82rem; background:#f6f8fa; }
+  label.check { display:flex; gap:10px; align-items:flex-start; cursor:pointer; }
+  label.check input { margin-top:5px; width:17px; height:17px; accent-color:var(--ok); }
+  label.check:has(input:checked) span { color:var(--muted); text-decoration:line-through; }
+  .note { border-left:4px solid var(--tape); background:#fbf1d9; padding:10px 14px; border-radius:0 6px 6px 0; margin:12px 0 0; font-size:.93rem; }
+  .ok { color:var(--ok); font-weight:600; }
+  .bad { color:var(--bad); font-weight:600; }
+  .progress { position:sticky; top:0; background:#fff; border-bottom:1px solid var(--line); padding:10px 24px; z-index:2; }
+  .progress div { max-width:880px; margin:0 auto; display:flex; align-items:center; gap:12px; font-size:.9rem; }
+  .bar { flex:1; height:8px; background:#e3e8ed; border-radius:9px; overflow:hidden; }
+  .bar i { display:block; height:100%; background:var(--ok); width:0; transition:width .2s; }
+  button { font:inherit; font-size:.85rem; border:1px solid var(--line); background:#fff; border-radius:6px; padding:4px 10px; cursor:pointer; }
+</style>
+</head>
+<body>
+<header><div>
+  <h1>ForensicX – Step-by-step testing guide</h1>
+  <p>6 tests. Har step ke baad checkbox lagao; progress isi browser mein save hoti rahegi.</p>
+</div></header>
+<div class="progress"><div><span id="count">0 / 0</span><div class="bar"><i id="bar"></i></div><button onclick="resetAll()">Reset</button></div></div>
+<main>
+
+<section>
+  <h2>Shuru karne se pehle</h2>
+  <ol>
+    <li><label class="check"><input type="checkbox"><span>Server chalao: <code>PDC Project</code> folder mein <b>start.bat</b> par double-click karo. Agar pehle se chal raha hai to yeh step chhor do.</span></label></li>
+    <li><label class="check"><input type="checkbox"><span>Browser mein <b>http://localhost:8000</b> kholo.</span></label></li>
+    <li><label class="check"><input type="checkbox"><span>Ghalat password (maslan <code>abc</code>) se login karo → <span class="bad">"Invalid username or password"</span> aana chahiye.</span></label></li>
+    <li><label class="check"><input type="checkbox"><span>Sahi login karo: username <code>investigator</code>, password <code>forensics123</code> → Overview page khulega.</span></label></li>
+  </ol>
+  <table>
+    <tr><th>Test ke liye files</th><th>Folder</th><th>Kis test mein</th></tr>
+    <tr><td>4 alag files</td><td><span class="path">PDC Project\upload_single</span></td><td>Test 1 – files upload</td></tr>
+    <tr><td>28 files (data leak ki kahani)</td><td><span class="path">PDC Project\test_files</span></td><td>Test 2 – folder upload</td></tr>
+    <tr><td>15 files</td><td><span class="path">PDC Project\test_evidence</span></td><td>Test 3 – integrity / tampering</td></tr>
+    <tr><td>642 files, 478 MB</td><td><span class="path">PDC Project\sample_evidence</span></td><td>Test 4 – performance</td></tr>
+    <tr><td>4 seized devices + 256 MB USB image</td><td><span class="path">PDC Project\device_case</span></td><td>Test 7 – cyber crime device forensics</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2>Test 1 – Alag alag files upload karna <small>about 3 min</small></h2>
+  <p class="goal">Maqsad: check karna ke upload, hashing, type detection aur keyword search theek kaam karte hain.</p>
+  <ol>
+    <li><label class="check"><input type="checkbox"><span>Left menu → <b>Cases and evidence</b>. "New case" mein naam likho <code>Test 1 - Single files</code> → <b>Create case</b>.</span></label></li>
+    <li><label class="check"><input type="checkbox"><span>Right side par <b>Upload files</b> dabao → <span class="path">PDC Project\upload_single</span> kholo → <b>Ctrl + A</b> se charon files select karo → <b>Open</b>.</span></label></li>
+    <li><label class="check"><input type="checkbox"><span>Neeche evidence table mein <b>4 files</b> aur har ek ke saath rangeen hash strip aani chahiye. Integrity abhi <b>Pending</b> hogi.</span></label></li>
+    <li><label class="check"><input type="checkbox"><span>Left menu → <b>Analysis</b> → <b>Sequential</b> card chuno → <b>Run Sequential analysis</b>.</span></label></li>
+    <li><label class="check"><input type="checkbox"><span>Result check karo (neeche wali table se milao).</span></label></li>
+  </ol>
+  <table>
+    <tr><th>Kahan dekhna hai</th><th>Sahi jawab</th></tr>
+    <tr><td>Analysis → "Mismatches" filter</td><td><b>1 file</b>: <code>secret_notes.jpg</code> → asal mein <b>PDF document</b></td></tr>
+    <tr><td>Keyword search</td><td><b>3 files, 8 hits</b>: bank_statement (wire transfer ×2, offshore ×2), email_003 (bitcoin ×1, wire transfer ×1), secret_notes.jpg (password ×1, confidential ×1)</td></tr>
+    <tr><td>Keyword search → Not searchable</td><td><code>office_photo.jpg</code> (tasveer)</td></tr>
+    <tr><td>Duplicates</td><td>Koi duplicate nahi</td></tr>
+    <tr><td>Analysis page ka "Completed" box</td><td><span class="ok">4 verified, 0 modified, 0 missing</span></td></tr>
+  </table>
+  <p class="note">Kisi file par click karo → right side par us ki poori detail aayegi: 3 hashes (acquisition, analysis, verification), timestamps, aur kis worker ne file process ki.</p>
+</section>
+
+<section>
+  <h2>Test 2 – Poora folder upload + MPI <small>about 5 min</small></h2>
+  <p class="goal">Maqsad: asal investigation jaisa scenario. Fictional company "Nexora Traders" mein 14 March 2026 ki raat data leak hua.</p>
+  <ol>
+    <li><label class="check"><input type="checkbox"><span><b>Cases and evidence</b> → naya case <code>Test 2 - Nexora leak</code> banao.</span></label></li>
+    <li><label class="check"><input type="checkbox"><span><b>Upload a folder</b> dabao → <span class="path">PDC Project\test_files</span> folder chuno → <b>Upload</b> (browser poochhe to "Upload" allow karo). <b>28 files</b> aani chahiyen.</span></label></li>
+    <li><label class="check"><input type="checkbox"><span><b>Analysis</b> → <b>MPI</b> card → MPI processes <code>5</code> (yani 1 master + 4 workers) → <b>Run MPI analysis</b>.</span></label></li>
+    <li><label class="check"><input type="checkbox"><span>Run shuru hote hi foran left menu se <b>MPI workers</b> kholo → Rank 1 se 4 tak workers <b>busy</b> nazar aayenge (dashed amber lines).</span></label></li>
+    <li><label class="check"><input type="checkbox"><span>Har page ka result neeche wali table se milao.</span></label></li>
+  </ol>
+  <table>
+    <tr><th>Page</th><th>Sahi jawab</th></tr>
+    <tr><td>Overview</td><td>28 files, 28 analysed, <span class="ok">28 verified</span></td></tr>
+    <tr><td>Duplicates</td><td><b>3 groups</b>: client_list.csv = "client_list (copy).csv"; invoice_INV-2041.pdf (documents = Downloads); office_photo.jpg = IMG_0042.jpg. Har group ki strips bilkul ek jaisi hongi.</td></tr>
+    <tr><td>Analysis → Mismatches</td><td><b>4 files</b>: family_trip.jpg (PDF), notes.txt (PNG), budget_2026.xlsx (JPEG), system_update.pdf (Windows executable)</td></tr>
+    <tr><td>Keyword search</td><td><b>12 files, 24 hits</b>. "All keywords" ke saath har keyword ke chip par counts.</td></tr>
+    <tr><td>Keyword search → Not searchable</td><td><b>9 files</b> (images, zip, exe)</td></tr>
+    <tr><td>Timeline</td><td>From <code>14-03-2026</code>, To <code>14-03-2026</code> → <b>Apply dates</b> → <b>10 modified events</b>, raat 01:15 se 03:15 tak</td></tr>
+  </table>
+  <p class="note">Viva point: <code>images\whiteboard.png</code> mein admin password likha hai, lekin keyword search usay nahi pakarta kyun ke yeh tasveer hai (OCR nahi hai). Yeh system ki ek limitation hai. Poori answer key: <code>test_files_EXPECTED.txt</code></p>
+</section>
+
+<section>
+  <h2>Test 3 – Evidence integrity (tampering pakarna) <small>about 4 min</small></h2>
+  <p class="goal">Maqsad: dikhana ke agar koi evidence file badal de ya mita de, to system pakar leta hai.</p>
+  <ol>
+    <li><label class="check"><input type="checkbox"><span><b>Cases and evidence</b> → naya case <code>Test 3 - Integrity</code>.</span></label></li>
+    <li><label class="check"><input type="checkbox"><span>"Or analyse a folder in place" wale box mein yeh path paste karo, phir <b>Register</b> dabao:<br><span class="path">C:\Users\Mir Mueez Akhtar\Desktop\PDC Project\test_evidence</span></span></label></li>
+    <li><label class="check"><input type="checkbox"><span><b>Analysis</b> → <b>OpenMP</b> → threads <code>4</code> → <b>Run OpenMP analysis</b> → <span class="ok">15 verified, 0 modified, 0 missing</span>.</span></label></li>
+    <li><label class="check"><input type="checkbox"><span>File Explorer mein <span class="path">test_evidence\misc\tamper_me.txt</span> ko Notepad mein kholo → aakhir mein koi bhi letter add karo → <b>Save</b>.</span></label></li>
+    <li><label class="check"><input type="checkbox"><span>Wapas app → <b>Analysis</b> → <b>Verify integrity now</b> → <span class="bad">1 modified</span>. "Problems" filter par click karo → sirf <code>tamper_me.txt</code> red <b>Modified</b> dikhegi. Click karke dekho: acquisition hash aur verification hash ki strips alag hongi.</span></label></li>
+    <li><label class="check"><input type="checkbox"><span><span class="path">test_evidence\misc\empty.dat</span> delete karo → dobara <b>Verify integrity now</b> → <span class="bad">1 missing</span> bhi aayega.</span></label></li>
+    <li><label class="check"><input type="checkbox"><span><b>Overview</b> par "Integrity verified" card red ho jayega aur "Chain of custody log" mein har action ka record hoga.</span></label></li>
+  </ol>
+  <p class="note">Test ke baad files wapas asal haalat mein laane ke liye terminal mein chalao: <code>python scripts\make_test_case.py</code></p>
+</section>
+
+<section>
+  <h2>Test 4 – Performance (PDC ka asal hissa) <small>about 10 min</small></h2>
+  <p class="goal">Maqsad: Sequential, OpenMP, MPI aur Hybrid ka asal time napna, aur speedup aur efficiency nikalna.</p>
+  <ol>
+    <li><label class="check"><input type="checkbox"><span><b>Cases and evidence</b> → naya case <code>Test 4 - Performance</code> → yeh path <b>Register</b> karo:<br><span class="path">C:\Users\Mir Mueez Akhtar\Desktop\PDC Project\sample_evidence</span><br>(642 files, 478 MB. Acquisition hashing mein kuch second lagenge.)</span></label></li>
+    <li><label class="check"><input type="checkbox"><span><b>Analysis</b> par baari baari se charon modes chalao: Sequential, OpenMP (4 threads), MPI (5 processes), Hybrid (3 processes, 2 threads). Har run ke baad results table ke upar "Latest run … processing" ka time note karo.</span></label></li>
+    <li><label class="check"><input type="checkbox"><span>Laptop charger par lagao aur baqi programs band karo, taake timing stable rahe.</span></label></li>
+    <li><label class="check"><input type="checkbox"><span>Left menu → <b>Performance</b> → "Runs per configuration" <code>3</code> → <b>Start benchmark</b>. Upar header mein progress dikhegi; 2 se 5 minute lagenge.</span></label></li>
+    <li><label class="check"><input type="checkbox"><span>Check karo: <span class="ok">"All engines produced identical results"</span> ka green badge, time ka bar chart, speedup ki line chart (ideal line ke saath), aur results table.</span></label></li>
+  </ol>
+  <table>
+    <tr><th>Is laptop par pichli dafa ke numbers (reference)</th><th>Time</th><th>Speedup</th></tr>
+    <tr><td>Sequential</td><td>4.62 s</td><td>1.00×</td></tr>
+    <tr><td>OpenMP 4 threads</td><td>2.59 s</td><td>1.78×</td></tr>
+    <tr><td>MPI 4 workers</td><td>2.66 s</td><td>1.74×</td></tr>
+    <tr><td>Hybrid 2 workers × 2 threads</td><td>2.98 s</td><td>1.55×</td></tr>
+  </table>
+  <p class="note">Tumhare numbers thore alag aayenge, kyun ke yeh asal measurements hain. Is laptop mein 2 physical cores hain (4 logical), is liye ~2× tak speedup hi mumkin hai. Yeh viva mein Amdahl's law ke saath explain karna.</p>
+</section>
+
+<section>
+  <h2>Test 5 – Reports <small>about 2 min</small></h2>
+  <ol>
+    <li><label class="check"><input type="checkbox"><span>Upar "Case" dropdown se <code>Test 2 - Nexora leak</code> chuno → left menu → <b>Reports</b>.</span></label></li>
+    <li><label class="check"><input type="checkbox"><span><b>Download PDF report</b> → PDF kholo: summary, integrity, duplicates, mismatches (red), keyword hits, performance aur file inventory sections hone chahiyen.</span></label></li>
+    <li><label class="check"><input type="checkbox"><span>Charon <b>CSV</b> buttons se files download karo aur Excel mein kholo.</span></label></li>
+    <li><label class="check"><input type="checkbox"><span><code>Test 4 - Performance</code> case ki PDF bhi download karo → us mein benchmark ki table aur bar chart hogi.</span></label></li>
+  </ol>
+</section>
+
+<section>
+  <h2>Test 6 – Settings aur account <small>about 2 min</small></h2>
+  <ol>
+    <li><label class="check"><input type="checkbox"><span><b>Settings</b> → "Parallel runtime" mein 5 green ticks: CPUs, OpenMP engine, mpiexec, MPI library, Python.</span></label></li>
+    <li><label class="check"><input type="checkbox"><span>Default keywords mein <code>usb</code> add karo → <b>Save settings</b> → Analysis page par woh keyword khud aa jayega.</span></label></li>
+    <li><label class="check"><input type="checkbox"><span>Password badlo (kam az kam 8 characters) → app dobara login maangega → naye password se login karo.</span></label></li>
+    <li><label class="check"><input type="checkbox"><span>Browser window chhoti karo (ya mobile view) → menu ☰ button mein chala jayega (responsive design).</span></label></li>
+  </ol>
+  <p class="note">Naya password yaad rakhna. Bhool jao to <code>data\forensicx.db</code> delete karke server restart karo; default login wapas aa jayega, lekin saare cases bhi mit jayenge.</p>
+</section>
+
+<section>
+  <h2>Test 7 – Cyber crime: seized devices ki forensics <small>about 15 min</small></h2>
+  <p class="goal">Maqsad: FIA Cyber Crime Wing jaisa poora workflow. Fictional FIR 114/2026: K. Malik par shak hai ke us ne Nexora Traders ka client database chura kar bitcoin mein becha. Laptop, Android phone, iPhone aur ek USB stick (jis ki files delete kar di gayi theen) qabze mein liye gaye.</p>
+  <p class="note">Pehli dafa: terminal mein <code>python scripts\make_device_case.py</code> chalao. Is se <span class="path">PDC Project\device_case</span> folder aur <code>device_case_EXPECTED.txt</code> answer key ban jayegi.</p>
+  <ol>
+    <li><label class="check"><input type="checkbox"><span><b>Cases and evidence</b> → naya case: naam <code>Nexora data theft</code>, FIR <code>114/2026</code>, case type <b>Data theft</b>, offence <code>PECA 2016 s.3, s.4</code>, suspect <code>K. Malik</code> → <b>Create case</b>.</span></label></li>
+    <li><label class="check"><input type="checkbox"><span><b>Devices and custody</b> → 4 devices record karo, har ek ka seal number ke saath: <code>Laptop K.Malik</code> (Laptop, S-001), <code>Android Samsung A54</code> (Mobile phone, S-002), <code>iPhone 13</code> (Mobile phone, S-003), <code>USB SanDisk Ultra</code> (USB stick, S-004). Custody log mein har device ki "seized" entry khud aa jayegi.</span></label></li>
+    <li><label class="check"><input type="checkbox"><span>"Hand over a device" se laptop ko <code>Forensic lab</code> ke hawale karo, purpose <code>Examination</code>. Custody table mein nayi "transfer" line aayegi.</span></label></li>
+    <li><label class="check"><input type="checkbox"><span><b>Cases and evidence</b> → "Seized device" mein <b>Laptop K.Malik</b> chuno → "Analyse a folder in place" mein path <span class="path">C:\Users\Mir Mueez Akhtar\Desktop\PDC Project\device_case\laptop_kmalik</span> → <b>Register</b>. Phir isi tarah <b>Android</b> ke liye <span class="path">C:\Users\Mir Mueez Akhtar\Desktop\PDC Project\device_case\android_phone</span> aur <b>iPhone</b> ke liye <span class="path">C:\Users\Mir Mueez Akhtar\Desktop\PDC Project\device_case\iphone_backup</span>. Kul <b>19 files</b> (12 + 6 + 1).</span></label></li>
+    <li><label class="check"><input type="checkbox"><span><b>Deleted files</b> → image path <span class="path">C:\Users\Mir Mueez Akhtar\Desktop\PDC Project\device_case\usb_stick.dd</span>, device <b>USB SanDisk Ultra</b> → <b>Register and hash</b>. Phir <b>OpenMP</b> chuno → <b>Recover files</b>. <b>8 files</b> wapas aayengi aur image map par 8 amber lines dikhengi.</span></label></li>
+    <li><label class="check"><input type="checkbox"><span>Isi page par <b>Benchmark all modes</b> dabao (about 30 sec) → carving speedup chart ban jayega.</span></label></li>
+    <li><label class="check"><input type="checkbox"><span><b>Hash set alerts</b> → file <span class="path">C:\Users\Mir Mueez Akhtar\Desktop\PDC Project\device_case\hashsets\known_bad_demo.txt</span>, kind <b>Known bad</b> → <b>Load hash set</b>. Phir <code>known_good_demo.txt</code> ko <b>Known good</b> ke taur par.</span></label></li>
+    <li><label class="check"><input type="checkbox"><span><b>Analysis</b> → <b>Hybrid</b> → run. Is ke baad artifacts khud nikal aate hain.</span></label></li>
+    <li><label class="check"><input type="checkbox"><span>Har page ka result neeche wali table se milao, phir <b>Reports</b> se PDF download karo.</span></label></li>
+  </ol>
+  <table>
+    <tr><th>Page</th><th>Sahi jawab</th></tr>
+    <tr><td>Overview → Findings</td><td>4 devices, 8 deleted files recovered, <b>3 known-bad</b>, 5 GPS photos, 27 files <span class="ok">verified</span></td></tr>
+    <tr><td>Deleted files</td><td>ZIP (chori ki hui client list), PNG (wallet screenshot), PDF (bank statement), DOCX, JPEG (GPS ke saath), SQLite (wallet.db), GIF, BMP. Aakhir wali aadhi overwrite hui JPEG recover <b>nahi</b> hoti, aur yahi sahi hai.</td></tr>
+    <tr><td>Hash set alerts</td><td><b>3 known bad</b>: system_update.pdf (laptop), carved ZIP aur carved PNG (USB). <b>2 known good</b>: employee_handbook.docx, sales_chart.png</td></tr>
+    <tr><td>Device artifacts → USB devices</td><td>2: Kingston DataTraveler (Nov 2025) aur <b>SanDisk Ultra, 14 Mar 2026 02:05</b></td></tr>
+    <tr><td>→ Recent files</td><td>3 shortcuts; <code>E:\export\clients_full.csv</code> aur <code>E:\wallet_backup.txt</code> <b>Removable</b> drive par</td></tr>
+    <tr><td>→ Web history</td><td>10 (9 visits + Tor download), jaise "sell customer database anonymously", "how to delete usb history"</td></tr>
+    <tr><td>→ Messages</td><td>11 (7 Android + 4 iPhone); "Archive password is Orion-7", "wire transfer to the offshore account"</td></tr>
+    <tr><td>→ Calls / Contacts / Commands</td><td>5 calls (2 missed office ki taraf se), 4 contacts (JD = +923001234567), 6 PowerShell commands (Clear-EventLog bhi)</td></tr>
+    <tr><td>→ Photo locations</td><td>5 points: Lahore (office, Hall Road, server room, airport) aur <b>Dubai Marina</b>. Map ke liye internet chahiye.</td></tr>
+    <tr><td>Analysis → Mismatches</td><td>1: <code>system_update.pdf</code> asal mein Windows executable hai</td></tr>
+    <tr><td>Timeline (14-03-2026)</td><td>File events ke saath USB connect, messages, web visits aur photo taken bhi ek hi timeline mein</td></tr>
+    <tr><td>PDF report</td><td>13 sections: intake (FIR, court, suspect), devices + custody, hash alerts, recovered files + carving speedup, artifacts, GPS photos, integrity … aur aakhir mein examiner declaration + signature</td></tr>
+  </table>
+  <p class="note">Roles test: <b>Settings → Users and roles</b> mein <code>viewer1</code> naam ka user role <b>viewer</b> ke saath banao, sign out karke us se login karo. Sab kuch nazar aayega, lekin analysis chalane par "Your role (viewer) is read-only" aayega. Poori answer key: <code>device_case_EXPECTED.txt</code></p>
+</section>
+
+</main>
+<script>
+  const boxes = [...document.querySelectorAll('input[type=checkbox]')]
+  const KEY = 'fx_testing_guide'
+  const saved = JSON.parse(localStorage.getItem(KEY) || '[]')
+  boxes.forEach((b, i) => { b.checked = !!saved[i]; b.addEventListener('change', update) })
+  function update() {
+    localStorage.setItem(KEY, JSON.stringify(boxes.map(b => b.checked)))
+    const n = boxes.filter(b => b.checked).length
+    document.getElementById('count').textContent = `${n} / ${boxes.length} steps`
+    document.getElementById('bar').style.width = `${(n / boxes.length) * 100}%`
+  }
+  function resetAll() { boxes.forEach(b => b.checked = false); update() }
+  update()
+</script>
+</body>
+</html>

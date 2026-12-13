@@ -1,0 +1,8 @@
+fastapi>=0.110
+uvicorn[standard]>=0.27
+python-multipart>=0.0.9
+mpi4py>=4.0
+impi-rt>=2021.10 ; sys_platform == "win32"   # Intel MPI runtime (provides mpiexec). MS-MPI also works.
+reportlab>=4.0
+pypdf>=4.0
+pillow

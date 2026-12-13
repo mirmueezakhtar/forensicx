@@ -1,0 +1,32 @@
+EXPECTED RESULTS for test_evidence/
+========================================
+Total files: 15
+
+DUPLICATE GROUPS (2):
+  1) documents/meeting_notes.txt = copies/notes_backup.txt = copies/old/notes_old.txt  (3 copies)
+  2) images/photo1.png = copies/photo1_copy.png  (2 copies)
+
+EXTENSION MISMATCHES (3):
+  misc/holiday.jpg  -> actually a PDF document
+  misc/readme.txt   -> actually a PNG image
+  misc/invoice.pdf  -> actually a Windows executable
+
+KEYWORD HITS (keywords: password, bitcoin, confidential, wire transfer, offshore):
+  copies/notes_backup.txt          password x2, bitcoin x1
+  copies/old/notes_old.txt         password x2, bitcoin x1
+  documents/bank_statement.pdf     wire transfer x2, offshore x2
+  documents/contract.docx          confidential x2
+  documents/meeting_notes.txt      password x2, bitcoin x1
+  financial/transactions.csv       bitcoin x1, wire transfer x2, offshore x2
+  logs/auth.log                    password x10
+  misc/holiday.jpg                 password x1
+
+NOT SEARCHABLE (binary formats): images/photo1.png, images/photo2.jpg, copies/photo1_copy.png,
+  misc/readme.txt, misc/invoice.pdf, misc/empty.dat
+
+TIMELINE: filter 2026-03-14 to 2026-03-14 (modified) -> 8 events, the night of the incident:
+  auth.log, photo1_copy.png, notes_backup.txt, holiday.jpg, readme.txt, invoice.pdf, empty.dat, tamper_me.txt
+
+INTEGRITY: after the first analysis all files are Verified.
+  Then edit misc/tamper_me.txt (add one character, save) and press 'Verify integrity now'
+  -> exactly 1 file shows MODIFIED. Delete a file -> it shows MISSING.

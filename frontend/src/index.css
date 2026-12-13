@@ -1,0 +1,36 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Public Sans", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", "Cascadia Mono", Consolas, monospace;
+
+  --color-bench: #eef1f4;      /* page background - lab bench grey */
+  --color-panel: #ffffff;
+  --color-line: #d8dee5;
+  --color-ink: #1b2430;        /* primary text */
+  --color-muted: #5f6b7a;
+  --color-navy: #16313f;       /* case-file navy: navigation */
+  --color-navy-2: #21465a;
+  --color-tape: #e0a526;       /* evidence tape: findings that need attention */
+  --color-tape-soft: #fbf1d9;
+  --color-ok: #2e7d57;
+  --color-ok-soft: #e3f2ea;
+  --color-bad: #c2412d;
+  --color-bad-soft: #fbe6e2;
+  --color-steel: #3b6e8f;      /* data/chart primary */
+  --color-steel-soft: #e2edf4;
+}
+
+html, body, #root { height: 100%; }
+body { background: var(--color-bench); color: var(--color-ink); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+:focus-visible { outline: 2px solid var(--color-tape); outline-offset: 2px; }
+.tabular { font-variant-numeric: tabular-nums; }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+@keyframes pulse-dot { 0%,100% { opacity: 1 } 50% { opacity: .35 } }
+.live-dot { animation: pulse-dot 1.4s ease-in-out infinite; }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb { background: #c4ccd5; border-radius: 6px; border: 2px solid var(--color-bench); }
+
+/* numbered photo pins on the artifact map */
+.leaflet-tooltip.fx-pin { background: transparent; border: 0; box-shadow: none; padding: 0; color: #16313f; font: 700 11px 'Public Sans', sans-serif; }
+.leaflet-tooltip.fx-pin::before { display: none; }

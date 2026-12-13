@@ -1,0 +1,62 @@
+EXPECTED RESULTS - test_files (fictional case: data leak at Nexora Traders)
+========================================================================
+Total files: 28
+
+DUPLICATE GROUPS (3):
+  - Downloads/invoice_INV-2041.pdf = documents/invoice_INV-2041.pdf
+  - backup/client_list (copy).csv = spreadsheets/client_list.csv
+  - backup/old_photos/IMG_0042.jpg = images/office_photo.jpg
+
+EXTENSION MISMATCHES (4):
+  - images/family_trip.jpg               Actually a PDF
+  - documents/notes.txt                  Actually a PNG image (crypto wallet)
+  - spreadsheets/budget_2026.xlsx        Actually a JPEG image
+  - documents/system_update.pdf          Actually a Windows executable (harmless random bytes)
+
+KEYWORD HITS (password, bitcoin, confidential, wire transfer, offshore):
+  documents/bank_statement_march.pdf       wire transfer x2, offshore x2
+  documents/employee_handbook.docx         password x1, confidential x1
+  documents/meeting_minutes.txt            password x2
+  documents/project_plan.docx              confidential x1
+  emails/email_001.eml                     confidential x1
+  emails/email_002.eml                     bitcoin x1
+  emails/email_003.eml                     bitcoin x1, wire transfer x1
+  emails/email_004.eml                     password x1, wire transfer x1, offshore x1
+  emails/email_005.eml                     password x2
+  images/family_trip.jpg                   password x1, confidential x1
+  logs/system_events.log                   password x3
+  spreadsheets/transactions_q1.csv         wire transfer x1
+  Total hits: 24
+
+NOT SEARCHABLE (9, images / binaries):
+  - archives/project_backup.zip
+  - backup/old_photos/IMG_0042.jpg
+  - documents/notes.txt
+  - documents/system_update.pdf
+  - images/office_photo.jpg
+  - images/receipt_scan.jpg
+  - images/sales_chart.png
+  - images/whiteboard.png
+  - spreadsheets/budget_2026.xlsx
+
+TIMELINE 2026-03-14 (modified): 10 events
+  01:15  documents/system_update.pdf
+  01:58  emails/email_003.eml
+  02:02  documents/notes.txt
+  02:30  backup/client_list (copy).csv
+  02:40  logs/usb_devices.log
+  02:41  emails/email_004.eml
+  02:50  images/family_trip.jpg
+  02:55  spreadsheets/budget_2026.xlsx
+  03:00  logs/vpn_access.log
+  03:15  logs/system_events.log
+
+OTHER FINDINGS TO DISCUSS:
+  - documents/resignation_letter.docx: Written the morning after the incident
+  - logs/usb_devices.log: USB stick used during the incident
+  - images/whiteboard.png: Password written in the picture: an image can't be keyword-searched
+  - images/receipt_scan.jpg: USB drive purchased the day before
+  - backup/client_list (copy).csv: Duplicate made during the incident
+
+INTEGRITY TEST: after analysis all files are Verified. Edit any .txt file in test_files,
+save it, then press 'Verify integrity now' -> that one file becomes MODIFIED.
