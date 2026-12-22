@@ -81,8 +81,8 @@ export default function Login() {
             <Button type="submit" icon={Lock} loading={busy} className="w-full">Sign in</Button>
           </div>
           <p className="mt-6 rounded-md bg-[#e4e9ee] px-3 py-2.5 text-[0.8rem] leading-relaxed text-muted">
-            First run: sign in as <b className="text-ink">investigator</b> with password <b className="text-ink">forensics123</b>,
-            then change the password under Settings.
+            First run: sign in as <b className="text-ink">investigator</b> with the password from the server window,
+            then change it under Settings.
           </p>
         </form>
       </div>

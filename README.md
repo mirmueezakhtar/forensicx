@@ -36,7 +36,16 @@ setup.bat      :: pip install, build the C++ engine, build the dashboard, genera
 start.bat      :: starts the server and opens http://localhost:8000
 ```
 
-Sign in as **investigator** with password **forensics123**, then change the password under Settings.
+On the first start the server window shows the username **investigator** and a random password. Sign in with it, then change the password under Settings.
+
+To choose the first password yourself, set it before the first start (at least 8 characters):
+
+```bat
+set FX_ADMIN_PASSWORD=your-own-password
+start.bat
+```
+
+It is only used while there are no users. If you missed the random password, close the server, delete `data\forensicx.db` and start again. This also deletes all cases, so do it only right after the first start.
 
 Suggested demo flow:
 1. **Evidence**: create a case. Then either register the folder `…\PDC Project\sample_evidence`, or upload files or a folder.

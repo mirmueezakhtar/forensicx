@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import hashlib
 import hmac
+import os
 import secrets
 import time
 
@@ -11,7 +12,7 @@ from fastapi import Depends, Header, HTTPException, Query
 from . import db
 
 DEFAULT_USER = "investigator"
-DEFAULT_PASSWORD = "forensics123"
+PASSWORD_ENV = "FX_ADMIN_PASSWORD"   # password of the first account, only read when there are no users yet
 
 
 def _hash(password: str, salt: str) -> str:
@@ -19,11 +20,19 @@ def _hash(password: str, salt: str) -> str:
 
 
 def ensure_default_user() -> None:
+    """Creates the first account. Without FX_ADMIN_PASSWORD it gets a random password, shown once in the server window."""
     if db.scalar("SELECT COUNT(*) FROM users") == 0:
+        given = os.environ.get(PASSWORD_ENV, "")
+        if given and len(given) < 8:
+            raise SystemExit(f"{PASSWORD_ENV} must be at least 8 characters")
+        password = given or secrets.token_urlsafe(12)
         salt = secrets.token_hex(16)
         with db.tx() as c:
             c.execute("INSERT INTO users(username, full_name, password_hash, salt, created_at) VALUES(?,?,?,?,?)",
-                      (DEFAULT_USER, "Lead Investigator", _hash(DEFAULT_PASSWORD, salt), salt, time.time()))
+                      (DEFAULT_USER, "Lead Investigator", _hash(password, salt), salt, time.time()))
+        if not given:
+            print(f"\n  First start. Sign in with\n    username: {DEFAULT_USER}\n    password: {password}\n"
+                  "  This password is shown only once. Change it under Settings.\n", flush=True)
 
 
 def login(username: str, password: str) -> tuple[str, dict]:
